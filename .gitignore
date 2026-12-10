@@ -9,3 +9,4 @@ public/wasm
 fixtures/
 supabase/.temp
 supabase/.branches
+.env.supabase.local
