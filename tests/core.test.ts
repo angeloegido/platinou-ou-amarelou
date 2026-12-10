@@ -148,3 +148,16 @@ describe("Gemini (Modo Caprichado)", () => {
     await expect(geminiEdit(new Blob(["x"]), colorById("pink"), "orig", "", "m")).rejects.toBeInstanceOf(GeminiError);
   });
 });
+
+describe("Modo Caprichado pela assinatura do Gemini", () => {
+  it("monta o pedido com cor e sobrancelha escolhidas", async () => {
+    const { state } = await import("../src/state");
+    const { subscriptionPrompt } = await import("../src/screens/geminiApp");
+    state.look.color = "pink";
+    state.look.brow = "mono";
+    const p = subscriptionPrompt();
+    expect(p).toContain("bubblegum pink");
+    expect(p).toContain("unibrow");
+    expect(p).toContain("Return only the edited image");
+  });
+});

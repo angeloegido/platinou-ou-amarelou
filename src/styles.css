@@ -149,3 +149,11 @@ a{color:var(--cyan)}
 .cam-count{position:absolute;font-size:120px;font-weight:900;color:#fff;text-shadow:0 4px 30px #000}
 .cam.flash:after{content:"";position:absolute;inset:0;background:#fff;animation:flash .3s forwards}
 @keyframes flash{from{opacity:1}to{opacity:0}}
+/* Modo Caprichado via assinatura do Gemini */
+.galist{display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow:auto;text-align:left}
+.garow{display:flex;align-items:center;gap:8px;background:#ffffff0d;border-radius:12px;padding:6px}
+.garow .gath canvas{width:40px;height:52px;border-radius:8px;display:block}
+.garow .ganm{flex:1;font-size:13px}
+.garow .ok{color:#5be38a}
+.mini{border:0;border-radius:10px;padding:8px 10px;background:#ffffff1a;color:inherit;font:inherit;font-size:12px;font-weight:700;white-space:nowrap}
+.mini:active{transform:scale(.95)}

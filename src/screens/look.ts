@@ -4,6 +4,7 @@ import { GeminiError, errorText, geminiEdit } from "../ai/gemini";
 import { aiKey, loadAi, saveAi, saveProfile, state } from "../state";
 import { $, $$, busy, canvasThumb, esc, go, modal, toast } from "../ui";
 import { score } from "../share/media";
+import { geminiAppFlow } from "./geminiApp";
 
 async function blobToCanvas(b: Blob, w: number, h: number) {
   const bmp = await createImageBitmap(b);
@@ -39,6 +40,24 @@ export function askGeminiKey(): Promise<boolean> {
       m.el.parentElement!.remove();
       res(true);
     };
+  });
+}
+
+/** assinatura do Gemini (via app/site) ou chave de API? */
+function chooseAiVia(): Promise<"app" | "key" | null> {
+  return new Promise((res) => {
+    const m = modal(
+      `<div style="font-size:40px">✨</div><h3 style="margin:6px 0">Modo Caprichado</h3>
+      <p class="small mut">IA de imagem do Google (Gemini) para um resultado de salão. Como você quer usar?</p>
+      <button class="btn pri" id="viaApp">💎 Com a minha assinatura do Gemini<br><small style="font-weight:400">Você gera no app/site do Gemini e traz a imagem. Sem chave.</small></button>
+      <button class="btn sec" id="viaKey">🔑 Com uma chave de API<br><small style="font-weight:400">Automático: gera todas as fotos sozinho. Chave grátis do AI Studio.</small></button>
+      <p class="small mut" style="text-align:left">🔒 Nos dois casos as fotos vão para o Google processar.</p>
+      <button class="btn sec" data-close>Agora não</button>`,
+      () => res(null),
+    );
+    const pick = (v: "app" | "key") => { m.el.parentElement!.remove(); res(v); };
+    $("#viaApp", m.el).onclick = () => pick("app");
+    $("#viaKey", m.el).onclick = () => pick("key");
   });
 }
 
@@ -149,7 +168,10 @@ export function lookScreen(root: HTMLElement) {
     Object.assign(state.look, patch);
     saveProfile();
     drawControls();
-    if (state.look.mode === "ai" && (patch.color || patch.brow)) await runAi();
+    if (state.look.mode === "ai" && (patch.color || patch.brow)) {
+      if (state.settings.geminiKey) await runAi();
+      else if (!(await geminiAppFlow(blobToCanvas))) { state.look.mode = "fast"; saveProfile(); drawControls(); }
+    }
     drawGrid();
   };
 
@@ -170,10 +192,12 @@ export function lookScreen(root: HTMLElement) {
   );
   $("#mFast", root).onclick = () => change({ mode: "fast" });
   $("#mAi", root).onclick = async () => {
-    if (!state.settings.geminiKey && !(await askGeminiKey())) return;
+    let via: "app" | "key" | null = state.settings.geminiKey ? "key" : await chooseAiVia();
+    if (via === "key" && !state.settings.geminiKey && !(await askGeminiKey())) via = null;
+    if (!via) return;
     state.look.mode = "ai";
     drawControls();
-    const n = await runAi();
+    const n = via === "app" ? await geminiAppFlow(blobToCanvas) : await runAi();
     if (!n) state.look.mode = "fast";
     saveProfile();
     drawControls();
