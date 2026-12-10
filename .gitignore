@@ -1,0 +1,11 @@
+node_modules
+dist
+public/models
+public/wasm
+.env
+.env.local
+.env.*.local
+# fotos pessoais de teste: NUNCA subir
+fixtures/
+supabase/.temp
+supabase/.branches
